@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Activity Survey – FitTrack</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--teal:#0fa3b1;--teal-dark:#0b818c;--teal-light:#5ecfda;--bg:#0d1117;--bg2:#161b22;--text:#e8edf3;--muted:#8b97a8;--border:rgba(255,255,255,0.08);--card:rgba(255,255,255,0.04);}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+  body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse 70% 50% at 30% 20%,rgba(15,163,177,0.08) 0%,transparent 60%);pointer-events:none;}
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:18px 48px;background:rgba(13,17,23,0.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);}
+  .logo{font-family:'Syne',sans-serif;font-weight:800;font-size:22px;color:var(--teal-light);text-decoration:none;}
+  .nav-links{display:flex;gap:8px;align-items:center;}
+  .nav-links a{text-decoration:none;color:var(--muted);font-size:14px;font-weight:500;padding:8px 16px;border-radius:8px;transition:all 0.2s;}
+  .nav-links a:hover{color:var(--text);background:var(--border);}
+  .nav-links a.active{color:var(--teal-light);}
+  .nav-login{background:var(--teal)!important;color:white!important;border-radius:8px!important;}
+  .page{position:relative;z-index:1;padding:120px 24px 80px;max-width:660px;margin:0 auto;}
+  .page-header{margin-bottom:48px;animation:fadeDown 0.5s ease both;}
+  .page-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(15,163,177,0.1);border:1px solid rgba(15,163,177,0.3);border-radius:100px;padding:6px 16px;font-size:12px;color:var(--teal-light);margin-bottom:16px;}
+  .page-header h1{font-family:'Syne',sans-serif;font-size:40px;font-weight:800;letter-spacing:-1.5px;margin-bottom:10px;}
+  .page-header p{color:var(--muted);font-size:16px;line-height:1.6;}
+  .q-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:28px 32px;margin-bottom:16px;animation:fadeUp 0.5s ease both;}
+  .q-card:nth-child(1){animation-delay:0.1s}.q-card:nth-child(2){animation-delay:0.2s}.q-card:nth-child(3){animation-delay:0.3s}
+  .q-label{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:18px;}
+  .q-num{color:var(--teal-light);margin-right:8px;}
+  .chips{display:flex;flex-wrap:wrap;gap:10px;}
+  .chip{padding:10px 20px;border-radius:100px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:all 0.2s;}
+  .chip:hover{border-color:var(--teal);color:var(--text);}
+  .chip.selected{background:rgba(15,163,177,0.15);border-color:var(--teal);color:var(--teal-light);font-weight:600;}
+  .slider-group{display:flex;flex-direction:column;gap:16px;}
+  .slider-option{display:flex;align-items:center;gap:16px;padding:14px 20px;border-radius:12px;border:1px solid var(--border);cursor:pointer;transition:all 0.2s;}
+  .slider-option:hover{border-color:var(--teal);background:rgba(15,163,177,0.04);}
+  .slider-option.selected{border-color:var(--teal);background:rgba(15,163,177,0.1);}
+  .slider-option input[type="radio"]{display:none;}
+  .radio-dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--muted);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.2s;}
+  .slider-option.selected .radio-dot{border-color:var(--teal);}
+  .radio-dot::after{content:'';width:8px;height:8px;border-radius:50%;background:var(--teal);opacity:0;transition:opacity 0.2s;}
+  .slider-option.selected .radio-dot::after{opacity:1;}
+  .option-text{font-size:15px;color:var(--muted);}
+  .slider-option.selected .option-text{color:var(--text);}
+  .btn-submit{width:100%;padding:16px;background:var(--teal);color:white;border:none;border-radius:14px;font-family:'Syne',sans-serif;font-weight:700;font-size:17px;cursor:pointer;margin-top:24px;transition:all 0.25s;animation:fadeUp 0.5s 0.4s ease both;}
+  .btn-submit:hover{background:var(--teal-dark);transform:translateY(-2px);box-shadow:0 8px 28px rgba(15,163,177,0.3);}
+  .result-card{margin-top:20px;padding:28px 32px;border-radius:20px;border:1px solid var(--border);display:none;animation:popIn 0.4s cubic-bezier(0.34,1.56,0.64,1) both;}
+  .result-card.show{display:block;}
+  .result-card .emoji{font-size:40px;display:block;margin-bottom:12px;}
+  .result-card .result-title{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;margin-bottom:8px;}
+  .result-card .result-msg{color:var(--muted);font-size:15px;line-height:1.6;}
+  .result-tips{margin-top:16px;display:flex;flex-direction:column;gap:8px;}
+  .tip{display:flex;gap:10px;font-size:14px;color:var(--muted);}
+  .tip-arrow{color:var(--teal-light);flex-shrink:0;}
+  .result-excellent{background:rgba(52,211,153,0.08);border-color:rgba(52,211,153,0.3);}
+  .result-great{background:rgba(15,163,177,0.08);border-color:rgba(15,163,177,0.3);}
+  .result-good{background:rgba(251,191,36,0.08);border-color:rgba(251,191,36,0.3);}
+  .result-low{background:rgba(248,113,113,0.08);border-color:rgba(248,113,113,0.3);}
+  .result-ok{background:rgba(15,163,177,0.06);border-color:rgba(15,163,177,0.2);}
+  .back-link{display:inline-flex;align-items:center;gap:8px;margin-top:32px;color:var(--muted);text-decoration:none;font-size:14px;transition:color 0.2s;animation:fadeUp 0.5s 0.5s ease both;}
+  .back-link:hover{color:var(--teal-light);}
+  @keyframes fadeDown{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:none}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  @keyframes popIn{from{opacity:0;transform:scale(0.95)}to{opacity:1;transform:scale(1)}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="logo">FitTrack</a>
+  <div class="nav-links">
+    <a href="activity.html" class="active">Activity</a>
+    <a href="bmi.html">BMI</a>
+    <a href="water.html">Water</a>
+    <a href="tickoff.html">TickOff</a>
+    <a href="todo.html">To-Do</a>
+    <a href="pomodoro.html">Pomodoro</a>
+    <a href="workout.html">Workout</a>
+    <a href="login.html" class="nav-login">Login</a>
+  </div>
+</nav>
+<div class="page">
+  <div class="page-header">
+    <div class="page-badge">🏃 Activity Survey</div>
+    <h1>How active are you?</h1>
+    <p>Answer 3 quick questions and we'll evaluate your current fitness level.</p>
+  </div>
+  <!-- Q1 -->
+  <div class="q-card" id="q1">
+    <div class="q-label"><span class="q-num">01</span> How often do you exercise?</div>
+    <div class="chips">
+      <button class="chip" onclick="selectChip(this,'frequency','daily')">Daily</button>
+      <button class="chip" onclick="selectChip(this,'frequency','weekly')">3–4× per week</button>
+      <button class="chip" onclick="selectChip(this,'frequency','rare')">1–2× per week</button>
+      <button class="chip" onclick="selectChip(this,'frequency','none')">Almost never</button>
+    </div>
+  </div>
+  <!-- Q2 -->
+  <div class="q-card" id="q2">
+    <div class="q-label"><span class="q-num">02</span> How long is your usual workout?</div>
+    <div class="slider-group">
+      <label class="slider-option" onclick="selectDuration(this,'short')">
+        <input type="radio" name="duration" value="short"><div class="radio-dot"></div>
+        <span class="option-text">Less than 20 minutes</span>
+      </label>
+      <label class="slider-option" onclick="selectDuration(this,'medium')">
+        <input type="radio" name="duration" value="medium"><div class="radio-dot"></div>
+        <span class="option-text">20–45 minutes</span>
+      </label>
+      <label class="slider-option" onclick="selectDuration(this,'long')">
+        <input type="radio" name="duration" value="long"><div class="radio-dot"></div>
+        <span class="option-text">More than 45 minutes</span>
+      </label>
+    </div>
+  </div>
+  <!-- Q3 -->
+  <div class="q-card" id="q3">
+    <div class="q-label"><span class="q-num">03</span> How intense is your activity?</div>
+    <div class="chips">
+      <button class="chip" onclick="selectChip(this,'intensity','low')">🚶 Low — Walking, Stretching</button>
+      <button class="chip" onclick="selectChip(this,'intensity','medium')">🏃 Medium — Jogging, Gym</button>
+      <button class="chip" onclick="selectChip(this,'intensity','high')">⚡ High — HIIT, Sports</button>
+    </div>
+  </div>
+  <button class="btn-submit" onclick="evaluate()">Check My Fitness Level →</button>
+  <div class="result-card" id="result">
+    <span class="emoji" id="res-emoji"></span>
+    <div class="result-title" id="res-title"></div>
+    <div class="result-msg" id="res-msg"></div>
+    <div class="result-tips" id="res-tips"></div>
+  </div>
+  <a href="index.html" class="back-link">← Back to Home</a>
+</div>
+<script>
+  const state={frequency:'',intensity:'',duration:''};
+  function selectChip(el,key,val){
+    const parent=el.closest('.chips');
+    parent.querySelectorAll('.chip').forEach(c=>c.classList.remove('selected'));
+    el.classList.add('selected');state[key]=val;
+  }
+  function selectDuration(el,val){
+    document.querySelectorAll('.slider-option').forEach(o=>o.classList.remove('selected'));
+    el.classList.add('selected');state.duration=val;
+  }
+  function evaluate(){
+    const{frequency,intensity,duration}=state;
+    if(!frequency||!intensity||!duration){alert('Please answer all 3 questions first!');return;}
+    const result=document.getElementById('result');
+    let emoji,title,msg,tips,cls;
+    if(frequency==='daily'&&duration==='long'&&intensity==='high'){
+      emoji='🔥';title='Elite Level!';cls='result-excellent';
+      msg='You follow a powerful, consistent fitness routine. Your discipline puts you in the top tier.';
+      tips=['Make sure recovery is part of your plan — active rest days are crucial','Consider periodization: vary intensity week to week to avoid overtraining','Track your nutrition to fuel your performance and recovery','Sleep 7–9 hours; it\'s when your muscles actually grow'];
+    } else if(frequency==='daily'&&intensity!=='low'){
+      emoji='💪';title='Great Consistency!';cls='result-great';
+      msg="You're active and showing up daily. That consistency is your superpower.";
+      tips=['Focus on progressive overload: gradually increase weight/reps each week','Add mobility work to reduce injury risk','Ensure adequate protein intake: ~1.6g per kg of body weight','Track your workouts with FitTrack\'s Workout Logger'];
+    } else if(frequency==='daily'&&intensity==='low'){
+      emoji='🌿';title='Active but Light';cls='result-ok';
+      msg="Daily movement is great! Adding some intensity a few days a week will amplify your results significantly.";
+      tips=['Add 2–3 strength training sessions per week','Try interval walking: alternate fast and slow paces','Use the Workout Logger to plan progressive workouts','Check your BMI for a full health picture'];
+    } else if(frequency==='weekly'&&(duration==='medium'||duration==='long')&&intensity!=='low'){
+      emoji='👍';title='On the Right Path!';cls='result-good';
+      msg='Solid effort! You have a good foundation — now it\'s about adding frequency.';
+      tips=['Bump from 3–4 to 5 sessions per week for faster results','Mix cardio with strength training for balanced fitness','Set a habit goal in TickOff to stay accountable','Try a Pomodoro session for workout planning'];
+    } else if(frequency==='rare'||frequency==='none'){
+      emoji='⚠️';title="Let's Get Moving!";cls='result-low';
+      msg="You're less active right now — but every journey starts somewhere. Even 15 minutes a day makes a real difference.";
+      tips=['Start with a 15-minute daily walk — consistency beats intensity at the start','Use the TickOff tracker to build a daily movement habit','Check your BMI to understand your baseline health','The Pomodoro timer can help you schedule short workout blocks'];
+    } else if(duration==='short'){
+      emoji='⏱️';title='Short but Sweet';cls='result-ok';
+      msg="Short workouts are better than none! With the right intensity and consistency, you can achieve great results in 20 minutes.";
+      tips=['Try HIIT — you can get amazing results in 15–20 minutes','Consistency matters more than duration; use TickOff to track daily','Gradually increase duration by 5 minutes each week','Prioritize compound movements: squats, push-ups, rows'];
+    } else {
+      emoji='🙂';title='Decent Foundation';cls='result-ok';
+      msg="You're making progress! Stay consistent, push intensity gradually, and track your habits.";
+      tips=['Add one extra workout day this week','Track your water intake with the Water Tracker','Log your workouts to spot patterns and progress','Use TickOff to maintain your streak'];
+    }
+    result.className='result-card show '+cls;
+    document.getElementById('res-emoji').textContent=emoji;
+    document.getElementById('res-title').textContent=title;
+    document.getElementById('res-msg').textContent=msg;
+    document.getElementById('res-tips').innerHTML=tips.map(t=>`<div class="tip"><span class="tip-arrow">→</span><span>${t}</span></div>`).join('');
+    result.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+</script>
+</body>
+</html>

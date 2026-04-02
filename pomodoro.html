@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pomodoro Timer – FitTrack</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--teal:#0fa3b1;--teal-dark:#0b818c;--teal-light:#5ecfda;--bg:#0d1117;--bg2:#161b22;--text:#e8edf3;--muted:#8b97a8;--border:rgba(255,255,255,0.08);--card:rgba(255,255,255,0.04);}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+  body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(15,163,177,0.08) 0%,transparent 60%);pointer-events:none;}
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:18px 48px;background:rgba(13,17,23,0.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);}
+  .logo{font-family:'Syne',sans-serif;font-weight:800;font-size:22px;color:var(--teal-light);text-decoration:none;}
+  .nav-links{display:flex;gap:8px;align-items:center;}
+  .nav-links a{text-decoration:none;color:var(--muted);font-size:14px;font-weight:500;padding:8px 16px;border-radius:8px;transition:all 0.2s;}
+  .nav-links a:hover{color:var(--text);background:var(--border);}
+  .nav-links a.active{color:var(--teal-light);}
+  .nav-login{background:var(--teal)!important;color:white!important;border-radius:8px!important;}
+  .page{position:relative;z-index:1;padding:110px 24px 80px;max-width:860px;margin:0 auto;}
+  .page-header{margin-bottom:36px;text-align:center;animation:fadeDown 0.5s ease both;}
+  .page-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(15,163,177,0.1);border:1px solid rgba(15,163,177,0.3);border-radius:100px;padding:6px 16px;font-size:12px;color:var(--teal-light);margin-bottom:16px;}
+  .page-header h1{font-family:'Syne',sans-serif;font-size:40px;font-weight:800;letter-spacing:-1.5px;margin-bottom:10px;}
+  .page-header p{color:var(--muted);font-size:16px;line-height:1.6;}
+
+  /* Mode tabs */
+  .mode-tabs{display:flex;gap:8px;justify-content:center;margin-bottom:32px;animation:fadeUp 0.5s 0.1s ease both;}
+  .mode-tab{padding:10px 24px;border-radius:100px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'Syne',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all 0.2s;}
+  .mode-tab:hover{color:var(--text);}
+  .mode-tab.active{background:rgba(15,163,177,0.15);border-color:var(--teal);color:var(--teal-light);}
+
+  /* Timer circle */
+  .timer-section{text-align:center;animation:fadeUp 0.5s 0.15s ease both;}
+  .timer-ring-wrap{position:relative;width:280px;height:280px;margin:0 auto 32px;}
+  .timer-ring{transform:rotate(-90deg);}
+  .ring-track{fill:none;stroke:rgba(255,255,255,0.07);stroke-width:10;}
+  .ring-progress{fill:none;stroke:var(--teal);stroke-width:10;stroke-linecap:round;stroke-dasharray:816;stroke-dashoffset:0;transition:stroke-dashoffset 1s linear,stroke 0.5s;}
+  .timer-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  .timer-display{font-family:'Syne',sans-serif;font-size:64px;font-weight:800;letter-spacing:-2px;line-height:1;transition:color 0.5s;}
+  .timer-mode{font-size:14px;color:var(--muted);margin-top:6px;font-weight:500;letter-spacing:1px;text-transform:uppercase;}
+
+  /* Controls */
+  .timer-controls{display:flex;gap:16px;justify-content:center;margin-bottom:32px;}
+  .btn-control{padding:14px 36px;border-radius:14px;font-family:'Syne',sans-serif;font-weight:700;font-size:16px;cursor:pointer;transition:all 0.25s;border:none;}
+  .btn-start{background:var(--teal);color:white;}
+  .btn-start:hover{background:var(--teal-dark);transform:translateY(-2px);box-shadow:0 8px 28px rgba(15,163,177,0.35);}
+  .btn-stop{background:transparent;color:var(--muted);border:1px solid var(--border)!important;}
+  .btn-stop:hover{border-color:#f87171!important;color:#f87171;}
+  .btn-skip{background:transparent;color:var(--muted);border:1px solid var(--border)!important;}
+  .btn-skip:hover{border-color:var(--teal)!important;color:var(--teal-light);}
+
+  /* Session dots */
+  .session-dots{display:flex;gap:8px;justify-content:center;margin-bottom:36px;}
+  .dot{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,0.12);transition:all 0.3s;}
+  .dot.done{background:var(--teal);}
+  .dot.current{background:var(--teal-light);box-shadow:0 0 8px rgba(94,207,218,0.5);}
+
+  /* Stats row */
+  .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;animation:fadeUp 0.5s 0.2s ease both;}
+  .stat-box{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;text-align:center;}
+  .stat-num{font-family:'Syne',sans-serif;font-size:30px;font-weight:800;color:var(--teal-light);}
+  .stat-label{font-size:12px;color:var(--muted);margin-top:4px;}
+
+  /* Task while working */
+  .current-task-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:24px 28px;margin-bottom:20px;animation:fadeUp 0.5s 0.25s ease both;}
+  .current-task-label{font-size:12px;color:var(--muted);font-weight:500;margin-bottom:10px;letter-spacing:1px;text-transform:uppercase;}
+  .task-input-row{display:flex;gap:10px;}
+  .task-inp{flex:1;padding:12px 16px;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;outline:none;transition:border-color 0.2s;}
+  .task-inp:focus{border-color:var(--teal);}
+  .btn-set-task{padding:12px 20px;background:var(--teal);color:white;border:none;border-radius:10px;font-family:'Syne',sans-serif;font-weight:700;font-size:14px;cursor:pointer;transition:all 0.2s;}
+  .btn-set-task:hover{background:var(--teal-dark);}
+  .current-task-display{margin-top:12px;font-size:15px;color:var(--text);display:none;}
+
+  /* Settings */
+  .settings-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:24px 28px;margin-bottom:20px;animation:fadeUp 0.5s 0.3s ease both;}
+  .settings-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:18px;}
+  .settings-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  .setting-item{display:flex;flex-direction:column;gap:8px;}
+  .setting-item label{font-size:13px;color:var(--muted);font-weight:500;}
+  .setting-input{padding:10px 14px;background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;outline:none;transition:border-color 0.2s;width:100%;}
+  .setting-input:focus{border-color:var(--teal);}
+  .btn-apply{padding:10px 20px;background:var(--teal);color:white;border:none;border-radius:10px;font-family:'Syne',sans-serif;font-weight:700;font-size:14px;cursor:pointer;transition:all 0.2s;align-self:flex-end;}
+  .btn-apply:hover{background:var(--teal-dark);}
+
+  /* History */
+  .history-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:24px 28px;animation:fadeUp 0.5s 0.35s ease both;}
+  .history-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:16px;}
+  .history-item{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:10px;border:1px solid var(--border);margin-bottom:8px;}
+  .h-dot{width:10px;height:10px;border-radius:50%;background:var(--teal);flex-shrink:0;}
+  .h-task{flex:1;font-size:14px;}
+  .h-meta{font-size:12px;color:var(--muted);}
+
+  /* Break overlay feel */
+  .break-banner{position:fixed;top:80px;left:50%;transform:translateX(-50%);background:rgba(52,211,153,0.15);border:1px solid rgba(52,211,153,0.4);color:#34d399;padding:12px 28px;border-radius:100px;font-weight:600;font-size:14px;z-index:50;display:none;animation:popIn 0.4s ease both;}
+  .break-banner.show{display:block;}
+
+  .back-link{display:inline-flex;align-items:center;gap:8px;margin-top:24px;color:var(--muted);text-decoration:none;font-size:14px;transition:color 0.2s;}
+  .back-link:hover{color:var(--teal-light);}
+
+  @keyframes fadeDown{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:none}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  @keyframes popIn{from{opacity:0;transform:translateX(-50%) scale(0.9)}to{opacity:1;transform:translateX(-50%) scale(1)}}
+</style>
+</head>
+<body>
+<div class="break-banner" id="break-banner">☕ Break time! Rest your eyes and stretch.</div>
+<nav>
+  <a href="index.html" class="logo">FitTrack</a>
+  <div class="nav-links">
+    <a href="activity.html">Activity</a>
+    <a href="bmi.html">BMI</a>
+    <a href="water.html">Water</a>
+    <a href="tickoff.html">TickOff</a>
+    <a href="todo.html">To-Do</a>
+    <a href="pomodoro.html" class="active">Pomodoro</a>
+    <a href="workout.html">Workout</a>
+    <a href="login.html" class="nav-login">Login</a>
+  </div>
+</nav>
+<div class="page">
+  <div class="page-header">
+    <div class="page-badge">🍅 Pomodoro Timer</div>
+    <h1>Focus, then rest.</h1>
+    <p>Work in focused sprints, take regular breaks, and track your productivity sessions.</p>
+  </div>
+
+  <!-- Mode tabs -->
+  <div class="mode-tabs">
+    <button class="mode-tab active" id="tab-focus" onclick="setMode('focus')">🎯 Focus</button>
+    <button class="mode-tab" id="tab-short" onclick="setMode('short')">☕ Short Break</button>
+    <button class="mode-tab" id="tab-long" onclick="setMode('long')">🛋️ Long Break</button>
+  </div>
+
+  <!-- Timer -->
+  <div class="timer-section">
+    <div class="timer-ring-wrap">
+      <svg class="timer-ring" width="280" height="280" viewBox="0 0 280 280">
+        <circle class="ring-track" cx="140" cy="140" r="130"/>
+        <circle class="ring-progress" id="ring-progress" cx="140" cy="140" r="130"/>
+      </svg>
+      <div class="timer-center">
+        <div class="timer-display" id="timer-display">25:00</div>
+        <div class="timer-mode" id="timer-mode">FOCUS</div>
+      </div>
+    </div>
+
+    <!-- Session dots -->
+    <div class="session-dots" id="session-dots"></div>
+
+    <!-- Controls -->
+    <div class="timer-controls">
+      <button class="btn-control btn-start" id="btn-start" onclick="toggleTimer()">▶ Start</button>
+      <button class="btn-control btn-stop" id="btn-stop" onclick="resetTimer()" style="border:1px solid var(--border);">↺ Reset</button>
+      <button class="btn-control btn-skip" id="btn-skip" onclick="skipSession()" style="border:1px solid var(--border);">⏭ Skip</button>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-num" id="stat-pomodoros">0</div><div class="stat-label">Pomodoros Today</div></div>
+    <div class="stat-box"><div class="stat-num" id="stat-focus-time">0m</div><div class="stat-label">Focus Time</div></div>
+    <div class="stat-box"><div class="stat-num" id="stat-streak-today">0</div><div class="stat-label">Current Streak</div></div>
+    <div class="stat-box"><div class="stat-num" id="stat-breaks">0</div><div class="stat-label">Breaks Taken</div></div>
+  </div>
+
+  <!-- Current Task -->
+  <div class="current-task-card">
+    <div class="current-task-label">What are you working on?</div>
+    <div class="task-input-row">
+      <input class="task-inp" id="task-inp" type="text" placeholder="e.g. Study Chapter 4 / Write report…">
+      <button class="btn-set-task" onclick="setCurrentTask()">Set Task</button>
+    </div>
+    <div class="current-task-display" id="task-display"></div>
+  </div>
+
+  <!-- Settings -->
+  <div class="settings-card">
+    <div class="settings-title">⚙️ Timer Settings</div>
+    <div class="settings-grid">
+      <div class="setting-item">
+        <label>Focus Duration (min)</label>
+        <input class="setting-input" type="number" id="set-focus" value="25" min="1" max="60">
+      </div>
+      <div class="setting-item">
+        <label>Short Break (min)</label>
+        <input class="setting-input" type="number" id="set-short" value="5" min="1" max="30">
+      </div>
+      <div class="setting-item">
+        <label>Long Break (min)</label>
+        <input class="setting-input" type="number" id="set-long" value="15" min="5" max="60">
+      </div>
+      <div class="setting-item">
+        <label>Sessions before long break</label>
+        <input class="setting-input" type="number" id="set-sessions" value="4" min="2" max="8">
+      </div>
+      <div class="setting-item" style="align-self:center;">
+        <label>&nbsp;</label>
+        <button class="btn-apply" onclick="applySettings()">Apply Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- History -->
+  <div class="history-card">
+    <div class="history-title">Session History</div>
+    <div id="history-list"><div style="color:var(--muted);font-size:14px;text-align:center;padding:20px;">No completed sessions yet.</div></div>
+  </div>
+
+  <a href="index.html" class="back-link">← Back to Home</a>
+</div>
+
+<script>
+// State
+let settings = {focus:25,short:5,long:15,sessions:4};
+let state = {
+  mode:'focus', // focus | short | long
+  running:false,
+  timeLeft:25*60,
+  totalTime:25*60,
+  sessionsDone:0,
+  pomodorosToday:0,
+  breaksTaken:0,
+  focusSeconds:0,
+  currentTask:'',
+  history:[],
+  streak:0,
+};
+
+let interval=null;
+
+// Circumference of r=130: 2*pi*130 ≈ 816.8
+const CIRCUM=816.8;
+
+function setMode(m){
+  if(state.running)return;
+  state.mode=m;
+  ['tab-focus','tab-short','tab-long'].forEach(id=>document.getElementById(id).classList.remove('active'));
+  document.getElementById('tab-'+m).classList.add('active');
+  const durations={focus:settings.focus,short:settings.short,long:settings.long};
+  state.timeLeft=durations[m]*60;
+  state.totalTime=state.timeLeft;
+  updateDisplay();
+  document.getElementById('ring-progress').style.stroke=m==='focus'?'var(--teal)':m==='short'?'#34d399':'#a78bfa';
+  document.getElementById('timer-mode').textContent={focus:'FOCUS',short:'SHORT BREAK',long:'LONG BREAK'}[m];
+  document.getElementById('timer-display').style.color=m==='focus'?'var(--text)':m==='short'?'#34d399':'#a78bfa';
+  document.getElementById('break-banner').classList.remove('show');
+}
+
+function toggleTimer(){
+  if(state.running){
+    clearInterval(interval);state.running=false;
+    document.getElementById('btn-start').textContent='▶ Resume';
+  } else {
+    state.running=true;
+    document.getElementById('btn-start').textContent='⏸ Pause';
+    interval=setInterval(tick,1000);
+  }
+}
+
+function tick(){
+  if(state.timeLeft<=0){onComplete();return;}
+  state.timeLeft--;
+  if(state.mode==='focus') state.focusSeconds++;
+  updateDisplay();
+}
+
+function onComplete(){
+  clearInterval(interval);state.running=false;
+  playBeep();
+  if(state.mode==='focus'){
+    state.pomodorosToday++;state.sessionsDone++;state.streak++;
+    // Add history
+    state.history.unshift({task:state.currentTask||'Focus session',time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),duration:settings.focus});
+    updateHistory();
+    // Next mode
+    if(state.sessionsDone>=settings.sessions){
+      state.sessionsDone=0;setMode('long');
+    } else {
+      setMode('short');
+    }
+    document.getElementById('break-banner').classList.add('show');
+    setTimeout(()=>document.getElementById('break-banner').classList.remove('show'),4000);
+  } else {
+    state.breaksTaken++;
+    setMode('focus');
+    document.getElementById('break-banner').classList.remove('show');
+  }
+  document.getElementById('btn-start').textContent='▶ Start';
+  updateStats();renderDots();
+}
+
+function resetTimer(){
+  clearInterval(interval);state.running=false;
+  const durations={focus:settings.focus,short:settings.short,long:settings.long};
+  state.timeLeft=durations[state.mode]*60;state.totalTime=state.timeLeft;
+  document.getElementById('btn-start').textContent='▶ Start';
+  updateDisplay();
+}
+
+function skipSession(){
+  clearInterval(interval);state.running=false;
+  document.getElementById('btn-start').textContent='▶ Start';
+  if(state.mode==='focus'){
+    state.sessionsDone++;
+    if(state.sessionsDone>=settings.sessions){state.sessionsDone=0;setMode('long');}
+    else setMode('short');
+  } else {
+    setMode('focus');
+  }
+  renderDots();
+}
+
+function updateDisplay(){
+  const m=Math.floor(state.timeLeft/60).toString().padStart(2,'0');
+  const s=(state.timeLeft%60).toString().padStart(2,'0');
+  document.getElementById('timer-display').textContent=`${m}:${s}`;
+  document.title=`${m}:${s} – FitTrack Pomodoro`;
+  // Progress ring
+  const pct=state.timeLeft/state.totalTime;
+  document.getElementById('ring-progress').style.strokeDashoffset=CIRCUM*(1-pct);
+}
+
+function updateStats(){
+  document.getElementById('stat-pomodoros').textContent=state.pomodorosToday;
+  document.getElementById('stat-focus-time').textContent=Math.round(state.focusSeconds/60)+'m';
+  document.getElementById('stat-streak-today').textContent=state.streak+'🔥';
+  document.getElementById('stat-breaks').textContent=state.breaksTaken;
+}
+
+function renderDots(){
+  const dots=document.getElementById('session-dots');dots.innerHTML='';
+  for(let i=0;i<settings.sessions;i++){
+    const d=document.createElement('div');
+    d.className='dot';
+    if(i<state.sessionsDone)d.classList.add('done');
+    else if(i===state.sessionsDone&&state.mode==='focus')d.classList.add('current');
+    dots.appendChild(d);
+  }
+}
+
+function setCurrentTask(){
+  const t=document.getElementById('task-inp').value.trim();
+  if(!t)return;
+  state.currentTask=t;
+  const disp=document.getElementById('task-display');
+  disp.style.display='block';
+  disp.innerHTML=`<span style="color:var(--teal-light);">→</span> <strong>${t}</strong>`;
+  document.getElementById('task-inp').value='';
+}
+
+function applySettings(){
+  settings.focus=parseInt(document.getElementById('set-focus').value)||25;
+  settings.short=parseInt(document.getElementById('set-short').value)||5;
+  settings.long=parseInt(document.getElementById('set-long').value)||15;
+  settings.sessions=parseInt(document.getElementById('set-sessions').value)||4;
+  clearInterval(interval);state.running=false;state.sessionsDone=0;
+  document.getElementById('btn-start').textContent='▶ Start';
+  setMode('focus');renderDots();
+}
+
+function updateHistory(){
+  const list=document.getElementById('history-list');
+  if(state.history.length===0){list.innerHTML='<div style="color:var(--muted);font-size:14px;text-align:center;padding:20px;">No completed sessions yet.</div>';return;}
+  list.innerHTML=state.history.slice(0,10).map(h=>`
+    <div class="history-item">
+      <div class="h-dot"></div>
+      <div class="h-task">${h.task}</div>
+      <div class="h-meta">${h.time} · ${h.duration}min</div>
+    </div>`).join('');
+}
+
+function playBeep(){
+  try{
+    const ctx=new(window.AudioContext||window.webkitAudioContext)();
+    [0,0.2,0.4].forEach(delay=>{
+      const osc=ctx.createOscillator(),gain=ctx.createGain();
+      osc.connect(gain);gain.connect(ctx.destination);
+      osc.frequency.value=880;gain.gain.setValueAtTime(0.3,ctx.currentTime+delay);
+      gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+delay+0.3);
+      osc.start(ctx.currentTime+delay);osc.stop(ctx.currentTime+delay+0.3);
+    });
+  }catch(e){}
+}
+
+document.getElementById('task-inp').addEventListener('keydown',e=>{if(e.key==='Enter')setCurrentTask();});
+
+// Init
+setMode('focus');renderDots();updateStats();
+</script>
+</body>
+</html>

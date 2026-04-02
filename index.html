@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FitTrack – Healthy Habits Made Simple</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--teal:#0fa3b1;--teal-dark:#0b818c;--teal-light:#5ecfda;--bg:#0d1117;--bg2:#161b22;--bg3:#1e2530;--text:#e8edf3;--muted:#8b97a8;--card:rgba(255,255,255,0.04);--border:rgba(255,255,255,0.08);--glow:0 0 40px rgba(15,163,177,0.15);}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+  body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse 80% 60% at 20% 10%,rgba(15,163,177,0.08) 0%,transparent 60%),radial-gradient(ellipse 60% 50% at 80% 80%,rgba(15,163,177,0.05) 0%,transparent 60%);pointer-events:none;}
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:18px 48px;background:rgba(13,17,23,0.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);}
+  .logo{font-family:'Syne',sans-serif;font-weight:800;font-size:22px;color:var(--teal-light);letter-spacing:-0.5px;text-decoration:none;}
+  .nav-links{display:flex;gap:8px;align-items:center;}
+  .nav-links a{text-decoration:none;color:var(--muted);font-size:14px;font-weight:500;padding:8px 16px;border-radius:8px;transition:all 0.2s;}
+  .nav-links a:hover{color:var(--text);background:var(--border);}
+  .nav-login{background:var(--teal)!important;color:white!important;border-radius:8px!important;padding:8px 20px!important;}
+  .nav-login:hover{background:var(--teal-dark)!important;}
+  .hero{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:120px 24px 80px;}
+  .hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(15,163,177,0.1);border:1px solid rgba(15,163,177,0.3);border-radius:100px;padding:8px 18px;font-size:13px;color:var(--teal-light);margin-bottom:28px;animation:fadeDown 0.6s ease both;}
+  .hero h1{font-family:'Syne',sans-serif;font-size:clamp(42px,7vw,80px);font-weight:800;line-height:1.05;letter-spacing:-2px;animation:fadeDown 0.6s 0.1s ease both;}
+  .hero h1 span{color:var(--teal-light);}
+  .hero p{max-width:540px;margin:24px auto 0;font-size:18px;color:var(--muted);line-height:1.7;font-weight:300;animation:fadeDown 0.6s 0.2s ease both;}
+  .hero-btns{display:flex;gap:16px;margin-top:40px;justify-content:center;flex-wrap:wrap;animation:fadeDown 0.6s 0.3s ease both;}
+  .btn-primary{display:inline-flex;align-items:center;gap:10px;background:var(--teal);color:white;padding:14px 32px;border-radius:12px;font-family:'Syne',sans-serif;font-weight:700;font-size:16px;text-decoration:none;transition:all 0.25s;box-shadow:0 4px 24px rgba(15,163,177,0.3);}
+  .btn-primary:hover{background:var(--teal-dark);transform:translateY(-2px);box-shadow:0 8px 32px rgba(15,163,177,0.4);}
+  .btn-ghost{display:inline-flex;align-items:center;gap:10px;background:transparent;color:var(--text);padding:14px 32px;border-radius:12px;font-family:'Syne',sans-serif;font-weight:600;font-size:16px;text-decoration:none;border:1px solid var(--border);transition:all 0.25s;}
+  .btn-ghost:hover{background:var(--bg2);border-color:var(--teal);}
+  .stats-row{display:flex;gap:40px;justify-content:center;flex-wrap:wrap;margin-top:72px;animation:fadeUp 0.6s 0.5s ease both;}
+  .stat{text-align:center;}
+  .stat-num{font-family:'Syne',sans-serif;font-size:36px;font-weight:800;color:var(--teal-light);}
+  .stat-label{font-size:13px;color:var(--muted);margin-top:4px;}
+  .features{position:relative;z-index:1;padding:80px 48px;max-width:1200px;margin:0 auto;}
+  .section-label{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--teal);margin-bottom:16px;}
+  .section-title{font-family:'Syne',sans-serif;font-size:clamp(28px,4vw,44px);font-weight:800;letter-spacing:-1px;margin-bottom:56px;}
+  .cards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:32px;text-decoration:none;color:var(--text);transition:all 0.3s;position:relative;overflow:hidden;}
+  .card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--teal),var(--teal-light));opacity:0;transition:opacity 0.3s;}
+  .card:hover{transform:translateY(-6px);border-color:rgba(15,163,177,0.3);background:rgba(255,255,255,0.06);box-shadow:var(--glow);}
+  .card:hover::before{opacity:1;}
+  .card-icon{font-size:36px;margin-bottom:20px;display:block;}
+  .card-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;margin-bottom:10px;}
+  .card-desc{font-size:14px;color:var(--muted);line-height:1.7;}
+  .card-arrow{display:inline-flex;align-items:center;gap:6px;margin-top:24px;font-size:13px;font-weight:600;color:var(--teal-light);}
+  footer{position:relative;z-index:1;text-align:center;padding:40px;border-top:1px solid var(--border);color:var(--muted);font-size:14px;}
+  @keyframes fadeDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:none}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="logo">FitTrack</a>
+  <div class="nav-links">
+    <a href="activity.html">Activity</a>
+    <a href="bmi.html">BMI</a>
+    <a href="water.html">Water</a>
+    <a href="tickoff.html">TickOff</a>
+    <a href="todo.html">To-Do</a>
+    <a href="pomodoro.html">Pomodoro</a>
+    <a href="workout.html">Workout</a>
+    <a href="login.html" class="nav-login">Login</a>
+  </div>
+</nav>
+<section class="hero">
+  <div class="hero-badge">✦ Your personal fitness companion</div>
+  <h1>Healthy Habits<br><span>Made Simple.</span></h1>
+  <p>Track your workouts, hydration, consistency, and daily goals — all in one clean, distraction-free space.</p>
+  <div class="hero-btns">
+    <a href="bmi.html" class="btn-primary">Get Started →</a>
+    <a href="login.html" class="btn-ghost">Sign In</a>
+  </div>
+  <div class="stats-row">
+    <div class="stat"><div class="stat-num">7</div><div class="stat-label">Tracking Tools</div></div>
+    <div class="stat"><div class="stat-num">30</div><div class="stat-label">Days per Streak</div></div>
+    <div class="stat"><div class="stat-num">∞</div><div class="stat-label">Habits to Build</div></div>
+  </div>
+</section>
+<section class="features">
+  <div class="section-label">What's Inside</div>
+  <div class="section-title">Everything you need to<br>stay on track.</div>
+  <div class="cards-grid">
+    <a href="bmi.html" class="card">
+      <span class="card-icon">⚖️</span>
+      <div class="card-title">BMI Calculator</div>
+      <div class="card-desc">Enter your height and weight for a graphical BMI analysis with a personalized health verdict.</div>
+      <div class="card-arrow">Check your BMI →</div>
+    </a>
+    <a href="workout.html" class="card">
+      <span class="card-icon">💪</span>
+      <div class="card-title">Workout Logger</div>
+      <div class="card-desc">Log exercises, sets, reps and weights. Visualize trained muscles on an interactive body map.</div>
+      <div class="card-arrow">Log a workout →</div>
+    </a>
+    <a href="activity.html" class="card">
+      <span class="card-icon">🏃</span>
+      <div class="card-title">Activity Survey</div>
+      <div class="card-desc">Evaluate your current fitness level based on exercise frequency, duration, and intensity.</div>
+      <div class="card-arrow">Check your level →</div>
+    </a>
+    <a href="water.html" class="card">
+      <span class="card-icon">💧</span>
+      <div class="card-title">Water Tracker</div>
+      <div class="card-desc">Log your daily hydration across 24-hour time slots and get a personalized verdict.</div>
+      <div class="card-arrow">Track hydration →</div>
+    </a>
+    <a href="tickoff.html" class="card">
+      <span class="card-icon">✅</span>
+      <div class="card-title">TickOff</div>
+      <div class="card-desc">Build a 30-day streak with a monthly consistency calendar. Select any month of the year.</div>
+      <div class="card-arrow">Start your streak →</div>
+    </a>
+    <a href="todo.html" class="card">
+      <span class="card-icon">📝</span>
+      <div class="card-title">To-Do List</div>
+      <div class="card-desc">Add, complete, and manage your daily fitness and personal tasks with ease.</div>
+      <div class="card-arrow">Manage tasks →</div>
+    </a>
+    <a href="pomodoro.html" class="card">
+      <span class="card-icon">🍅</span>
+      <div class="card-title">Pomodoro Timer</div>
+      <div class="card-desc">Focus in powerful sprints with customizable work/break intervals, session tracking and history.</div>
+      <div class="card-arrow">Start focusing →</div>
+    </a>
+  </div>
+</section>
+<footer>FitTrack &nbsp;·&nbsp; Web Programming Project &nbsp;·&nbsp; Stay consistent.</footer>
+</body>
+</html>

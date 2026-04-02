@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign Up – FitTrack</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal:#0fa3b1;--teal-dark:#0b818c;--teal-light:#5ecfda;
+    --bg:#0d1117;--bg2:#161b22;--text:#e8edf3;--muted:#8b97a8;
+    --border:rgba(255,255,255,0.08);--error:#f87171;--success:#34d399;--warn:#fbbf24;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;}
+  body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse 70% 60% at 90% 20%,rgba(15,163,177,0.1) 0%,transparent 60%),radial-gradient(ellipse 50% 40% at 10% 80%,rgba(15,163,177,0.06) 0%,transparent 60%);pointer-events:none;}
+  nav{position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:18px 48px;border-bottom:1px solid var(--border);background:rgba(13,17,23,0.8);backdrop-filter:blur(20px);}
+  .logo{font-family:'Syne',sans-serif;font-weight:800;font-size:22px;color:var(--teal-light);text-decoration:none;}
+  .back-link{color:var(--muted);text-decoration:none;font-size:14px;transition:color 0.2s;}
+  .back-link:hover{color:var(--teal-light);}
+  .page-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:48px 24px;position:relative;z-index:1;}
+  .signup-card{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:24px;padding:48px 44px;width:100%;max-width:480px;animation:slideUp 0.5s ease both;}
+  .card-header{margin-bottom:32px;}
+  .card-header h1{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;letter-spacing:-1px;margin-bottom:8px;}
+  .card-header p{color:var(--muted);font-size:15px;}
+  .field{margin-bottom:18px;}
+  .field label{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-bottom:8px;letter-spacing:0.3px;}
+  .input-wrap{position:relative;}
+  .input-wrap input{width:100%;padding:13px 16px;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;outline:none;transition:border-color 0.2s,background 0.2s;}
+  .input-wrap input:focus{border-color:var(--teal);background:rgba(15,163,177,0.06);}
+  .input-wrap input.error{border-color:var(--error);}
+  .input-wrap input.good{border-color:var(--success);}
+  .toggle-pw{position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--muted);font-size:18px;padding:4px;transition:color 0.2s;}
+  .toggle-pw:hover{color:var(--text);}
+  .pw-rules{margin-top:10px;display:none;flex-direction:column;gap:5px;}
+  .pw-rules.visible{display:flex;}
+  .rule{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);transition:color 0.2s;}
+  .rule-dot{width:7px;height:7px;border-radius:50%;background:var(--muted);flex-shrink:0;transition:background 0.2s;}
+  .rule.met{color:var(--success);}.rule.met .rule-dot{background:var(--success);}
+  .rule.fail{color:var(--error);}.rule.fail .rule-dot{background:var(--error);}
+  .strength-bar{display:none;margin-top:10px;}
+  .strength-bar.visible{display:block;}
+  .strength-track{height:4px;background:var(--border);border-radius:4px;overflow:hidden;}
+  .strength-fill{height:100%;border-radius:4px;transition:width 0.4s ease,background 0.4s ease;width:0%;}
+  .strength-label{font-size:12px;margin-top:6px;color:var(--muted);}
+  .error-msg{font-size:12px;color:var(--error);margin-top:6px;display:none;}
+  .row-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .btn-signup{width:100%;padding:14px;background:var(--teal);color:white;border:none;border-radius:12px;font-family:'Syne',sans-serif;font-weight:700;font-size:16px;cursor:pointer;margin-top:8px;transition:all 0.25s;}
+  .btn-signup:hover{background:var(--teal-dark);transform:translateY(-1px);box-shadow:0 6px 24px rgba(15,163,177,0.3);}
+  .btn-signup:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
+  .divider{display:flex;align-items:center;gap:12px;margin:24px 0;}
+  .divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border);}
+  .divider span{color:var(--muted);font-size:13px;}
+  .login-link{text-align:center;font-size:14px;color:var(--muted);}
+  .login-link a{color:var(--teal-light);text-decoration:none;font-weight:500;}
+  .login-link a:hover{text-decoration:underline;}
+  .toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(60px);background:#1a2a1e;border:1px solid var(--success);color:var(--success);padding:14px 28px;border-radius:12px;font-weight:500;font-size:14px;transition:transform 0.4s ease,opacity 0.4s;opacity:0;z-index:999;}
+  .toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+  @keyframes slideUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="logo">FitTrack</a>
+  <a href="login.html" class="back-link">← Back to Login</a>
+</nav>
+<div class="page-wrap">
+  <div class="signup-card">
+    <div class="card-header">
+      <h1>Create Account 🚀</h1>
+      <p>Join FitTrack and start building healthy habits today.</p>
+    </div>
+    <div class="row-2">
+      <div class="field">
+        <label>First Name</label>
+        <div class="input-wrap"><input type="text" id="fname" placeholder="John"></div>
+        <div class="error-msg" id="fname-err">Enter your first name.</div>
+      </div>
+      <div class="field">
+        <label>Last Name</label>
+        <div class="input-wrap"><input type="text" id="lname" placeholder="Doe"></div>
+        <div class="error-msg" id="lname-err">Enter your last name.</div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Username</label>
+      <div class="input-wrap"><input type="text" id="username" placeholder="Choose a username" autocomplete="username"></div>
+      <div class="error-msg" id="user-err">Username must be at least 3 characters.</div>
+    </div>
+    <div class="field">
+      <label>Email</label>
+      <div class="input-wrap"><input type="email" id="email" placeholder="you@example.com" autocomplete="email"></div>
+      <div class="error-msg" id="email-err">Enter a valid email address.</div>
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <div class="input-wrap">
+        <input type="password" id="password" placeholder="Create a strong password" autocomplete="new-password">
+        <button class="toggle-pw" onclick="togglePw('password','eye1')" type="button" id="eye1">👁</button>
+      </div>
+      <div class="error-msg" id="pw-err">Password doesn't meet requirements.</div>
+      <div class="pw-rules" id="pw-rules">
+        <div class="rule" id="r-len"><span class="rule-dot"></span>Minimum 8 characters</div>
+        <div class="rule" id="r-upper"><span class="rule-dot"></span>At least one uppercase letter</div>
+        <div class="rule" id="r-lower"><span class="rule-dot"></span>At least one lowercase letter</div>
+        <div class="rule" id="r-num"><span class="rule-dot"></span>At least one number</div>
+        <div class="rule" id="r-special"><span class="rule-dot"></span>At least one special character</div>
+      </div>
+      <div class="strength-bar" id="strength-bar">
+        <div class="strength-track"><div class="strength-fill" id="strength-fill"></div></div>
+        <div class="strength-label" id="strength-label"></div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Confirm Password</label>
+      <div class="input-wrap">
+        <input type="password" id="confirm-pw" placeholder="Repeat your password" autocomplete="new-password">
+        <button class="toggle-pw" onclick="togglePw('confirm-pw','eye2')" type="button" id="eye2">👁</button>
+      </div>
+      <div class="error-msg" id="cpw-err">Passwords do not match.</div>
+    </div>
+    <button class="btn-signup" id="signup-btn" onclick="handleSignup()">Create My Account →</button>
+    <div class="divider"><span>or</span></div>
+    <div class="login-link">Already have an account? <a href="login.html">Sign in</a></div>
+  </div>
+</div>
+<div class="toast" id="toast">✓ Account created! Redirecting to login…</div>
+<script>
+  const pwInput = document.getElementById('password');
+  pwInput.addEventListener('focus',()=>{document.getElementById('pw-rules').classList.add('visible');document.getElementById('strength-bar').classList.add('visible');});
+  pwInput.addEventListener('input',()=>{
+    const v=pwInput.value;
+    checkRule('r-len',v.length>=8);checkRule('r-upper',/[A-Z]/.test(v));
+    checkRule('r-lower',/[a-z]/.test(v));checkRule('r-num',/[0-9]/.test(v));
+    checkRule('r-special',/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(v));
+    updateStrength(v);pwInput.classList.remove('error','good');
+  });
+  function checkRule(id,pass){const el=document.getElementById(id);el.className='rule '+(pass?'met':(pwInput.value.length>0?'fail':''));}
+  function updateStrength(val){
+    let s=0;
+    if(val.length>=8)s++;if(/[A-Z]/.test(val))s++;if(/[a-z]/.test(val))s++;
+    if(/[0-9]/.test(val))s++;if(/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(val))s++;
+    const pct=(s/5)*100;
+    const c=['#f87171','#f87171','#fbbf24','#34d399','#34d399','#10b981'];
+    const l=['','Very Weak','Weak','Fair','Strong','Very Strong'];
+    document.getElementById('strength-fill').style.width=pct+'%';
+    document.getElementById('strength-fill').style.background=c[s]||'#f87171';
+    document.getElementById('strength-label').textContent=val.length?'Strength: '+(l[s]||''):'';
+  }
+  function togglePw(id,btnId){const inp=document.getElementById(id),btn=document.getElementById(btnId);inp.type=inp.type==='password'?'text':'password';btn.textContent=inp.type==='password'?'👁':'🙈';}
+  function allRulesMet(v){return v.length>=8&&/[A-Z]/.test(v)&&/[a-z]/.test(v)&&/[0-9]/.test(v)&&/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(v);}
+  function handleSignup(){
+    let valid=true;
+    const fields=[
+      {id:'fname',errId:'fname-err',check:v=>v.trim().length>0},
+      {id:'lname',errId:'lname-err',check:v=>v.trim().length>0},
+      {id:'username',errId:'user-err',check:v=>v.trim().length>=3},
+      {id:'email',errId:'email-err',check:v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)},
+    ];
+    fields.forEach(f=>{
+      const inp=document.getElementById(f.id),err=document.getElementById(f.errId);
+      err.style.display='none';inp.classList.remove('error','good');
+      if(!f.check(inp.value)){inp.classList.add('error');err.style.display='block';valid=false;}
+      else inp.classList.add('good');
+    });
+    const pw=document.getElementById('password'),cpw=document.getElementById('confirm-pw');
+    document.getElementById('pw-err').style.display='none';document.getElementById('cpw-err').style.display='none';
+    pw.classList.remove('error','good');cpw.classList.remove('error','good');
+    if(!allRulesMet(pw.value)){pw.classList.add('error');document.getElementById('pw-err').style.display='block';document.getElementById('pw-rules').classList.add('visible');valid=false;}
+    else pw.classList.add('good');
+    if(pw.value!==cpw.value){cpw.classList.add('error');document.getElementById('cpw-err').style.display='block';valid=false;}
+    else if(cpw.value) cpw.classList.add('good');
+    if(valid){
+      const btn=document.getElementById('signup-btn');btn.textContent='Creating account…';btn.disabled=true;
+      setTimeout(()=>{document.getElementById('toast').classList.add('show');setTimeout(()=>window.location.href='login.html',1800);},700);
+    }
+  }
+  document.addEventListener('keydown',e=>{if(e.key==='Enter')handleSignup();});
+</script>
+</body>
+</html>

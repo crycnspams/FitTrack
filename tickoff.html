@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TickOff – FitTrack</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--teal:#0fa3b1;--teal-dark:#0b818c;--teal-light:#5ecfda;--bg:#0d1117;--bg2:#161b22;--text:#e8edf3;--muted:#8b97a8;--border:rgba(255,255,255,0.08);--card:rgba(255,255,255,0.04);}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+  body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse 60% 50% at 80% 10%,rgba(15,163,177,0.07) 0%,transparent 60%);pointer-events:none;}
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:18px 48px;background:rgba(13,17,23,0.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);}
+  .logo{font-family:'Syne',sans-serif;font-weight:800;font-size:22px;color:var(--teal-light);text-decoration:none;}
+  .nav-links{display:flex;gap:8px;align-items:center;}
+  .nav-links a{text-decoration:none;color:var(--muted);font-size:14px;font-weight:500;padding:8px 16px;border-radius:8px;transition:all 0.2s;}
+  .nav-links a:hover{color:var(--text);background:var(--border);}
+  .nav-links a.active{color:var(--teal-light);}
+  .nav-login{background:var(--teal)!important;color:white!important;border-radius:8px!important;}
+  .page{position:relative;z-index:1;padding:120px 24px 80px;max-width:900px;margin:0 auto;}
+  .page-header{margin-bottom:40px;animation:fadeDown 0.5s ease both;}
+  .page-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(15,163,177,0.1);border:1px solid rgba(15,163,177,0.3);border-radius:100px;padding:6px 16px;font-size:12px;color:var(--teal-light);margin-bottom:16px;}
+  .page-header h1{font-family:'Syne',sans-serif;font-size:40px;font-weight:800;letter-spacing:-1.5px;margin-bottom:10px;}
+  .page-header p{color:var(--muted);font-size:16px;line-height:1.6;}
+  .controls{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px 24px;margin-bottom:24px;animation:fadeUp 0.5s 0.1s ease both;}
+  .control-group{display:flex;flex-direction:column;gap:6px;}
+  .control-group label{font-size:12px;color:var(--muted);font-weight:500;}
+  .habit-input{background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:10px;padding:10px 16px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;outline:none;min-width:200px;transition:border-color 0.2s;}
+  .habit-input:focus{border-color:var(--teal);}
+  .month-select{background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:10px;padding:10px 16px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;outline:none;cursor:pointer;transition:border-color 0.2s;}
+  .month-select:focus{border-color:var(--teal);}
+  .month-select option{background:#1e2530;}
+  .ml-auto{margin-left:auto;}
+  .btn-reset{padding:10px 20px;background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer;transition:all 0.2s;}
+  .btn-reset:hover{border-color:#f87171;color:#f87171;}
+  .stats{display:flex;gap:16px;margin-bottom:24px;flex-wrap:wrap;animation:fadeUp 0.5s 0.15s ease both;}
+  .stat-box{flex:1;min-width:120px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px 24px;text-align:center;}
+  .stat-box-num{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;color:var(--teal-light);}
+  .stat-box-label{font-size:12px;color:var(--muted);margin-top:4px;}
+  .cal-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:28px 32px;animation:fadeUp 0.5s 0.2s ease both;}
+  .cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;}
+  .cal-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;}
+  .cal-subtitle{font-size:13px;color:var(--muted);margin-top:3px;}
+  .habit-tag{background:rgba(15,163,177,0.15);border:1px solid rgba(15,163,177,0.3);color:var(--teal-light);padding:6px 14px;border-radius:100px;font-size:13px;font-weight:600;}
+  .day-headers{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:8px;}
+  .day-header{text-align:center;font-size:11px;color:var(--muted);font-weight:600;padding:4px;}
+  .day-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;}
+  .day-cell{aspect-ratio:1;border-radius:10px;border:1px solid var(--border);background:transparent;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:14px;font-weight:600;cursor:pointer;color:var(--muted);transition:all 0.2s;position:relative;}
+  .day-cell:hover{border-color:var(--teal);color:var(--text);background:rgba(15,163,177,0.05);}
+  .day-cell.done{background:var(--teal);border-color:var(--teal);color:white;}
+  .day-cell.done:hover{background:var(--teal-dark);}
+  .day-cell.empty{cursor:default;border-color:transparent;color:transparent;}
+  .day-cell.today{border-color:var(--teal-light)!important;}
+  .day-cell.today:not(.done){color:var(--teal-light);}
+  .back-link{display:inline-flex;align-items:center;gap:8px;margin-top:32px;color:var(--muted);text-decoration:none;font-size:14px;transition:color 0.2s;}
+  .back-link:hover{color:var(--teal-light);}
+  @keyframes fadeDown{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:none}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="logo">FitTrack</a>
+  <div class="nav-links">
+    <a href="activity.html">Activity</a>
+    <a href="bmi.html">BMI</a>
+    <a href="water.html">Water</a>
+    <a href="tickoff.html" class="active">TickOff</a>
+    <a href="todo.html">To-Do</a>
+    <a href="pomodoro.html">Pomodoro</a>
+    <a href="workout.html">Workout</a>
+    <a href="login.html" class="nav-login">Login</a>
+  </div>
+</nav>
+<div class="page">
+  <div class="page-header">
+    <div class="page-badge">✅ TickOff Tracker</div>
+    <h1>Build your streak.</h1>
+    <p>Click any day to mark your habit as done. Switch months to track all year long.</p>
+  </div>
+  <div class="controls">
+    <div class="control-group">
+      <label>Habit Name</label>
+      <input class="habit-input" type="text" id="habit-name" value="Gym Workout" placeholder="e.g. Morning Run" oninput="renderCalendar()">
+    </div>
+    <div class="control-group">
+      <label>Month</label>
+      <select class="month-select" id="month-select" onchange="renderCalendar()">
+        <option value="0">January</option><option value="1">February</option><option value="2">March</option><option value="3">April</option>
+        <option value="4">May</option><option value="5">June</option><option value="6">July</option><option value="7">August</option>
+        <option value="8">September</option><option value="9">October</option><option value="10">November</option><option value="11">December</option>
+      </select>
+    </div>
+    <div class="control-group">
+      <label>Year</label>
+      <select class="month-select" id="year-select" onchange="renderCalendar()"></select>
+    </div>
+    <div class="ml-auto"><button class="btn-reset" onclick="resetMonth()">Reset Month</button></div>
+  </div>
+  <div class="stats">
+    <div class="stat-box"><div class="stat-box-num" id="stat-done">0</div><div class="stat-box-label">Days Completed</div></div>
+    <div class="stat-box"><div class="stat-box-num" id="stat-remain">0</div><div class="stat-box-label">Days Remaining</div></div>
+    <div class="stat-box"><div class="stat-box-num" id="stat-pct">0%</div><div class="stat-box-label">Completion Rate</div></div>
+    <div class="stat-box"><div class="stat-box-num" id="stat-streak" style="color:#f59e0b">0🔥</div><div class="stat-box-label">Current Streak</div></div>
+  </div>
+  <div class="cal-card">
+    <div class="cal-header">
+      <div><div class="cal-title" id="cal-title">April 2026</div><div class="cal-subtitle">Click a day to mark it complete</div></div>
+      <div class="habit-tag" id="habit-tag">Gym Workout</div>
+    </div>
+    <div class="day-headers">
+      <div class="day-header">Sun</div><div class="day-header">Mon</div><div class="day-header">Tue</div><div class="day-header">Wed</div><div class="day-header">Thu</div><div class="day-header">Fri</div><div class="day-header">Sat</div>
+    </div>
+    <div class="day-grid" id="day-grid"></div>
+  </div>
+  <a href="index.html" class="back-link">← Back to Home</a>
+</div>
+<script>
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const today=new Date();
+const yearSel=document.getElementById('year-select');
+for(let y=today.getFullYear()-1;y<=today.getFullYear()+1;y++){const opt=document.createElement('option');opt.value=y;opt.textContent=y;if(y===today.getFullYear())opt.selected=true;yearSel.appendChild(opt);}
+document.getElementById('month-select').value=today.getMonth();
+function getKey(year,month,day){return `fittrack_tick_${year}_${month}_${day}`;}
+function toggleDay(year,month,day){const key=getKey(year,month,day);if(localStorage.getItem(key)==='true')localStorage.removeItem(key);else localStorage.setItem(key,'true');renderCalendar();}
+function resetMonth(){const year=parseInt(document.getElementById('year-select').value);const month=parseInt(document.getElementById('month-select').value);const days=new Date(year,month+1,0).getDate();for(let d=1;d<=days;d++)localStorage.removeItem(getKey(year,month,d));renderCalendar();}
+function renderCalendar(){
+  const year=parseInt(document.getElementById('year-select').value);const month=parseInt(document.getElementById('month-select').value);const habitName=document.getElementById('habit-name').value||'My Habit';
+  document.getElementById('cal-title').textContent=MONTHS[month]+' '+year;document.getElementById('habit-tag').textContent=habitName;
+  const grid=document.getElementById('day-grid');grid.innerHTML='';
+  const daysInMonth=new Date(year,month+1,0).getDate();const firstDay=new Date(year,month,1).getDay();
+  for(let i=0;i<firstDay;i++){const empty=document.createElement('div');empty.className='day-cell empty';grid.appendChild(empty);}
+  let doneCount=0;
+  for(let d=1;d<=daysInMonth;d++){
+    const done=localStorage.getItem(getKey(year,month,d))==='true';if(done)doneCount++;
+    const cell=document.createElement('div');cell.className='day-cell';if(done)cell.classList.add('done');
+    if(year===today.getFullYear()&&month===today.getMonth()&&d===today.getDate())cell.classList.add('today');
+    cell.textContent=d;cell.addEventListener('click',()=>toggleDay(year,month,d));grid.appendChild(cell);
+  }
+  let streak=0;for(let d=daysInMonth;d>=1;d--){if(localStorage.getItem(getKey(year,month,d))==='true')streak++;else break;}
+  const isCurrentMonth=year===today.getFullYear()&&month===today.getMonth();
+  const pastDays=isCurrentMonth?today.getDate():daysInMonth;const remaining=daysInMonth-(isCurrentMonth?today.getDate():daysInMonth);
+  document.getElementById('stat-done').textContent=doneCount;document.getElementById('stat-remain').textContent=Math.max(0,remaining);
+  document.getElementById('stat-pct').textContent=pastDays>0?Math.round((doneCount/pastDays)*100)+'%':'0%';document.getElementById('stat-streak').textContent=streak+'🔥';
+}
+renderCalendar();
+</script>
+</body>
+</html>

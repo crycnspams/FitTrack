@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BMI Calculator – FitTrack</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--teal:#0fa3b1;--teal-dark:#0b818c;--teal-light:#5ecfda;--bg:#0d1117;--bg2:#161b22;--text:#e8edf3;--muted:#8b97a8;--border:rgba(255,255,255,0.08);--card:rgba(255,255,255,0.04);}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+  body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse 70% 50% at 60% 10%,rgba(15,163,177,0.08) 0%,transparent 60%);pointer-events:none;}
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:18px 48px;background:rgba(13,17,23,0.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);}
+  .logo{font-family:'Syne',sans-serif;font-weight:800;font-size:22px;color:var(--teal-light);text-decoration:none;}
+  .nav-links{display:flex;gap:8px;align-items:center;}
+  .nav-links a{text-decoration:none;color:var(--muted);font-size:14px;font-weight:500;padding:8px 16px;border-radius:8px;transition:all 0.2s;}
+  .nav-links a:hover{color:var(--text);background:var(--border);}
+  .nav-links a.active{color:var(--teal-light);}
+  .nav-login{background:var(--teal)!important;color:white!important;border-radius:8px!important;}
+  .page{position:relative;z-index:1;padding:120px 24px 80px;max-width:720px;margin:0 auto;}
+  .page-header{margin-bottom:40px;animation:fadeDown 0.5s ease both;}
+  .page-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(15,163,177,0.1);border:1px solid rgba(15,163,177,0.3);border-radius:100px;padding:6px 16px;font-size:12px;color:var(--teal-light);margin-bottom:16px;}
+  .page-header h1{font-family:'Syne',sans-serif;font-size:40px;font-weight:800;letter-spacing:-1.5px;margin-bottom:10px;}
+  .page-header p{color:var(--muted);font-size:16px;line-height:1.6;}
+  .form-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:32px;margin-bottom:20px;animation:fadeUp 0.5s 0.1s ease both;}
+  .form-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:24px;}
+  .fields-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .field{display:flex;flex-direction:column;gap:8px;}
+  .field label{font-size:13px;color:var(--muted);font-weight:500;}
+  .field input,.field select{padding:12px 16px;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;outline:none;transition:border-color 0.2s;}
+  .field input:focus,.field select:focus{border-color:var(--teal);}
+  .field select option{background:#1e2530;}
+  .unit-toggle{display:flex;gap:8px;margin-bottom:20px;}
+  .unit-btn{padding:8px 20px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer;transition:all 0.2s;}
+  .unit-btn.active{background:rgba(15,163,177,0.15);border-color:var(--teal);color:var(--teal-light);font-weight:600;}
+  .btn-calc{width:100%;padding:16px;background:var(--teal);color:white;border:none;border-radius:14px;font-family:'Syne',sans-serif;font-weight:700;font-size:17px;cursor:pointer;margin-top:20px;transition:all 0.25s;}
+  .btn-calc:hover{background:var(--teal-dark);transform:translateY(-2px);box-shadow:0 8px 28px rgba(15,163,177,0.3);}
+
+  /* BMI Result */
+  .result-section{display:none;animation:fadeUp 0.5s ease both;}
+  .result-section.show{display:block;}
+  .bmi-display{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:32px;margin-bottom:20px;text-align:center;}
+  .bmi-number{font-family:'Syne',sans-serif;font-size:80px;font-weight:800;line-height:1;transition:color 0.5s;}
+  .bmi-label{font-size:18px;font-weight:600;margin-top:8px;transition:color 0.5s;}
+  .bmi-desc{color:var(--muted);font-size:14px;margin-top:8px;}
+
+  /* Gauge */
+  .gauge-wrap{margin:28px auto 0;max-width:500px;}
+  .gauge-title{font-size:13px;color:var(--muted);margin-bottom:12px;font-weight:500;}
+  .gauge-bar{height:20px;border-radius:20px;background:linear-gradient(90deg,#60a5fa 0%,#34d399 18%,#6ee7b7 30%,#fbbf24 50%,#f97316 70%,#f87171 100%);position:relative;overflow:visible;}
+  .gauge-needle{position:absolute;top:-6px;width:4px;height:32px;background:white;border-radius:4px;transform:translateX(-50%);transition:left 0.8s cubic-bezier(0.34,1.3,0.64,1);box-shadow:0 2px 8px rgba(0,0,0,0.4);}
+  .gauge-needle::after{content:'';position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);width:10px;height:10px;background:white;border-radius:50%;}
+  .gauge-labels{display:flex;justify-content:space-between;margin-top:8px;font-size:11px;color:var(--muted);}
+
+  /* Ranges table */
+  .ranges-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:28px 32px;margin-bottom:20px;}
+  .ranges-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:16px;}
+  .range-row{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-radius:10px;margin-bottom:8px;transition:all 0.3s;}
+  .range-row.highlight{border:1px solid;background:rgba(255,255,255,0.04);}
+  .range-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;margin-right:12px;}
+  .range-name{font-size:14px;font-weight:500;flex:1;}
+  .range-values{font-size:13px;color:var(--muted);}
+  .range-mine{font-size:12px;font-weight:700;padding:3px 10px;border-radius:100px;}
+
+  /* Verdict */
+  .verdict-card{border-radius:20px;padding:28px 32px;margin-bottom:20px;}
+  .verdict-emoji{font-size:44px;display:block;margin-bottom:12px;}
+  .verdict-title{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;margin-bottom:10px;}
+  .verdict-text{color:var(--muted);font-size:15px;line-height:1.7;}
+  .tips-list{margin-top:16px;display:flex;flex-direction:column;gap:8px;}
+  .tip{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--muted);}
+  .tip-bullet{color:var(--teal-light);flex-shrink:0;margin-top:2px;}
+
+  .btn-row{display:flex;gap:12px;margin-top:12px;flex-wrap:wrap;}
+  .btn-workout{display:inline-flex;align-items:center;gap:10px;background:var(--teal);color:white;padding:14px 28px;border-radius:12px;font-family:'Syne',sans-serif;font-weight:700;font-size:15px;text-decoration:none;transition:all 0.25s;}
+  .btn-workout:hover{background:var(--teal-dark);transform:translateY(-2px);}
+  .back-link{display:inline-flex;align-items:center;gap:8px;color:var(--muted);text-decoration:none;font-size:14px;transition:color 0.2s;padding:14px 20px;border-radius:12px;border:1px solid var(--border);}
+  .back-link:hover{color:var(--teal-light);border-color:var(--teal);}
+
+  @keyframes fadeDown{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:none}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="logo">FitTrack</a>
+  <div class="nav-links">
+    <a href="activity.html">Activity</a>
+    <a href="water.html">Water</a>
+    <a href="tickoff.html">TickOff</a>
+    <a href="todo.html">To-Do</a>
+    <a href="pomodoro.html">Pomodoro</a>
+    <a href="login.html" class="nav-login">Login</a>
+  </div>
+</nav>
+<div class="page">
+  <div class="page-header">
+    <div class="page-badge">⚖️ BMI Calculator</div>
+    <h1>Know your numbers.</h1>
+    <p>Enter your details below to calculate your Body Mass Index and get personalized insights.</p>
+  </div>
+
+  <div class="form-card">
+    <div class="form-title">Your Details</div>
+    <div style="margin-bottom:16px;">
+      <div style="font-size:13px;color:var(--muted);margin-bottom:8px;font-weight:500;">Unit System</div>
+      <div class="unit-toggle">
+        <button class="unit-btn active" id="metric-btn" onclick="setUnit('metric')">Metric (kg/cm)</button>
+        <button class="unit-btn" id="imperial-btn" onclick="setUnit('imperial')">Imperial (lb/ft)</button>
+      </div>
+    </div>
+    <div class="fields-grid">
+      <div class="field">
+        <label>Age</label>
+        <input type="number" id="age" placeholder="e.g. 25" min="5" max="100">
+      </div>
+      <div class="field">
+        <label>Gender</label>
+        <select id="gender">
+          <option value="">Select gender</option>
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+          <option value="other">Prefer not to say</option>
+        </select>
+      </div>
+      <div class="field" id="weight-field">
+        <label id="weight-label">Weight (kg)</label>
+        <input type="number" id="weight" placeholder="e.g. 70" min="1" step="0.1">
+      </div>
+      <div class="field" id="height-field">
+        <label id="height-label">Height (cm)</label>
+        <input type="number" id="height" placeholder="e.g. 175" min="1" step="0.1">
+      </div>
+    </div>
+    <button class="btn-calc" onclick="calculateBMI()">Calculate My BMI →</button>
+  </div>
+
+  <div class="result-section" id="result-section">
+    <div class="bmi-display">
+      <div class="bmi-number" id="bmi-number">--</div>
+      <div class="bmi-label" id="bmi-label">--</div>
+      <div class="bmi-desc" id="bmi-desc">Your BMI result</div>
+      <div class="gauge-wrap">
+        <div class="gauge-title">BMI Scale</div>
+        <div class="gauge-bar" id="gauge-bar">
+          <div class="gauge-needle" id="gauge-needle" style="left:0%"></div>
+        </div>
+        <div class="gauge-labels">
+          <span>Underweight<br>&lt;18.5</span>
+          <span>Normal<br>18.5–25</span>
+          <span>Overweight<br>25–30</span>
+          <span>Obese<br>&gt;30</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="ranges-card">
+      <div class="ranges-title">BMI Categories</div>
+      <div class="range-row" id="range-under">
+        <div class="range-dot" style="background:#60a5fa"></div>
+        <span class="range-name">Underweight</span>
+        <span class="range-values">Below 18.5</span>
+      </div>
+      <div class="range-row" id="range-normal">
+        <div class="range-dot" style="background:#34d399"></div>
+        <span class="range-name">Normal weight</span>
+        <span class="range-values">18.5 – 24.9</span>
+      </div>
+      <div class="range-row" id="range-over">
+        <div class="range-dot" style="background:#fbbf24"></div>
+        <span class="range-name">Overweight</span>
+        <span class="range-values">25 – 29.9</span>
+      </div>
+      <div class="range-row" id="range-obese1">
+        <div class="range-dot" style="background:#f97316"></div>
+        <span class="range-name">Obese (Class I)</span>
+        <span class="range-values">30 – 34.9</span>
+      </div>
+      <div class="range-row" id="range-obese2">
+        <div class="range-dot" style="background:#f87171"></div>
+        <span class="range-name">Obese (Class II+)</span>
+        <span class="range-values">35 and above</span>
+      </div>
+    </div>
+
+    <div class="verdict-card" id="verdict-card">
+      <span class="verdict-emoji" id="verdict-emoji">💪</span>
+      <div class="verdict-title" id="verdict-title">Your Verdict</div>
+      <div class="verdict-text" id="verdict-text"></div>
+      <div class="tips-list" id="tips-list"></div>
+    </div>
+
+    <div class="btn-row">
+      <a href="index.html" class="back-link">← Back to Home</a>
+      <a href="workout.html" class="btn-workout">💪 Open Workout Logger →</a>
+    </div>
+  </div>
+
+  <div id="bottom-back" style="margin-top:24px;">
+    <a href="index.html" class="back-link">← Back to Home</a>
+  </div>
+</div>
+
+<script>
+let unit = 'metric';
+function setUnit(u){
+  unit=u;
+  document.getElementById('metric-btn').classList.toggle('active',u==='metric');
+  document.getElementById('imperial-btn').classList.toggle('active',u==='imperial');
+  document.getElementById('weight-label').textContent=u==='metric'?'Weight (kg)':'Weight (lbs)';
+  document.getElementById('height-label').textContent=u==='metric'?'Height (cm)':'Height (inches)';
+  document.getElementById('weight').placeholder=u==='metric'?'e.g. 70':'e.g. 154';
+  document.getElementById('height').placeholder=u==='metric'?'e.g. 175':'e.g. 69';
+}
+
+function calculateBMI(){
+  const age=parseFloat(document.getElementById('age').value);
+  const weight=parseFloat(document.getElementById('weight').value);
+  const height=parseFloat(document.getElementById('height').value);
+  if(!age||!weight||!height||age<5||age>100){alert('Please fill in all fields with valid values.');return;}
+
+  let bmi;
+  if(unit==='metric'){
+    const hm=height/100;
+    bmi=weight/(hm*hm);
+  } else {
+    bmi=(weight/(height*height))*703;
+  }
+  bmi=Math.round(bmi*10)/10;
+
+  // Determine category
+  let cat,color,emoji,title,text,tips,needlePct;
+  if(bmi<18.5){
+    cat='Underweight';color='#60a5fa';emoji='🥗';
+    title='You\'re Underweight';
+    text='Your BMI suggests you\'re below the healthy range. This may affect your energy levels, immune system, and bone density. Focus on nutrient-dense foods and consider strength training to build muscle mass.';
+    tips=['Eat calorie-dense whole foods: nuts, avocados, whole grains','Add strength training to build lean muscle','Consider consulting a nutritionist for a personalized meal plan','Aim for 3 meals + 2 snacks per day'];
+    needlePct=Math.max(2,Math.min(18,(bmi/18.5)*18));
+  } else if(bmi<25){
+    cat='Normal Weight';color='#34d399';emoji='🏆';
+    title='Healthy Weight Range!';
+    text='Excellent! Your BMI falls within the healthy range. This reduces your risk of chronic diseases and indicates a good balance between your weight and height. Keep up your current lifestyle.';
+    tips=['Maintain your balanced diet and exercise routine','Stay hydrated — aim for 2L of water daily','Keep tracking habits with FitTrack to stay consistent','Regular check-ups can help you maintain this range'];
+    needlePct=18+(bmi-18.5)/(25-18.5)*12;
+  } else if(bmi<30){
+    cat='Overweight';color='#fbbf24';emoji='🎯';
+    title='Slightly Overweight';
+    text='Your BMI is above the healthy range. Small, consistent lifestyle changes can have a big impact. Focus on increasing physical activity and improving your diet quality rather than crash dieting.';
+    tips=['Add 30 minutes of moderate cardio 5 days a week','Reduce processed foods and added sugars','Use FitTrack\'s water tracker to stay hydrated','Try intermittent fasting after consulting a doctor'];
+    needlePct=30+(bmi-25)/(30-25)*20;
+  } else if(bmi<35){
+    cat='Obese (Class I)';color='#f97316';emoji='⚠️';
+    title='Obese – Class I';
+    text='Your BMI indicates Class I obesity. This increases the risk of heart disease, type 2 diabetes, and joint issues. Start with manageable lifestyle changes — even a 5–10% weight reduction significantly improves health.';
+    tips=['Consult a doctor or registered dietitian soon','Start with low-impact exercise like walking or swimming','Track your meals using a food diary','Aim for gradual weight loss: 0.5–1 kg per week'];
+    needlePct=50+(bmi-30)/(35-30)*20;
+  } else {
+    cat='Obese (Class II+)';color='#f87171';emoji='🏥';
+    title='Obese – Class II+';
+    text='Your BMI indicates Class II or higher obesity. Please consult a healthcare professional for a comprehensive plan. Medical supervision is recommended before starting any exercise or diet program.';
+    tips=['Seek professional medical guidance promptly','Begin with doctor-approved gentle movement','Consider a support group for motivation','Small improvements each day compound into big results'];
+    needlePct=Math.min(98,70+(bmi-35)*2);
+  }
+
+  // Update UI
+  const numEl=document.getElementById('bmi-number');
+  numEl.textContent=bmi;numEl.style.color=color;
+  document.getElementById('bmi-label').textContent=cat;
+  document.getElementById('bmi-label').style.color=color;
+  document.getElementById('bmi-desc').textContent=`Based on your ${age}-year-old profile`;
+  document.getElementById('gauge-needle').style.left=needlePct+'%';
+
+  // Highlight range
+  ['range-under','range-normal','range-over','range-obese1','range-obese2'].forEach(id=>{
+    const el=document.getElementById(id);
+    el.classList.remove('highlight');el.style.borderColor='';el.style.background='';
+    const mine=el.querySelector('.range-mine');if(mine)mine.remove();
+  });
+  const catMap={'Underweight':'range-under','Normal Weight':'range-normal','Overweight':'range-over','Obese (Class I)':'range-obese1','Obese (Class II+)':'range-obese2'};
+  const hEl=document.getElementById(catMap[cat]);
+  if(hEl){
+    hEl.classList.add('highlight');hEl.style.borderColor=color;hEl.style.background=`${color}15`;
+    const badge=document.createElement('span');badge.className='range-mine';
+    badge.style.cssText=`background:${color}22;color:${color}`;badge.textContent='← You';
+    hEl.appendChild(badge);
+  }
+
+  // Verdict
+  const vCard=document.getElementById('verdict-card');
+  const verdictBg={'Underweight':'rgba(96,165,250,0.08)','Normal Weight':'rgba(52,211,153,0.08)','Overweight':'rgba(251,191,36,0.08)','Obese (Class I)':'rgba(249,115,22,0.08)','Obese (Class II+)':'rgba(248,113,113,0.08)'};
+  vCard.style.background=verdictBg[cat]||'var(--card)';
+  vCard.style.border=`1px solid ${color}40`;
+  document.getElementById('verdict-emoji').textContent=emoji;
+  document.getElementById('verdict-title').textContent=title;
+  document.getElementById('verdict-text').textContent=text;
+  const tipsList=document.getElementById('tips-list');
+  tipsList.innerHTML=tips.map(t=>`<div class="tip"><span class="tip-bullet">→</span><span>${t}</span></div>`).join('');
+
+  document.getElementById('result-section').classList.add('show');
+  document.getElementById('bottom-back').style.display='none';
+  document.getElementById('result-section').scrollIntoView({behavior:'smooth',block:'start'});
+}
+</script>
+</body>
+</html>
